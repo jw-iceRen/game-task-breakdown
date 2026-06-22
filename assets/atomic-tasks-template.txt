@@ -1,0 +1,43 @@
+# [功能名称] 原子任务文档
+
+## Sprint 范围
+
+- Sprint:
+- Scope:
+- Not included:
+
+## 拆分充分性检查
+
+ID | keep/split/defer | Reason
+---|------------------|-------
+
+## 当前执行链路
+
+- 
+
+## 原子任务总览
+
+ID | Track | Task | Owner | Status
+---|-------|------|-------|-------
+
+## 原子任务详情
+
+### [TASK-ID] [任务名称]
+
+- Track:
+- Owner:
+- Status:
+- Inputs:
+- Outputs:
+- Dependencies:
+- Blocked by:
+- Done check:
+- AI next step:
+
+## 依赖与阻塞
+
+- 
+
+## 状态更新记录
+
+- 

@@ -1,0 +1,20 @@
+# 依赖链与解锁条件
+
+## 链式任务
+
+### [CHAIN-ID] [链路名称]
+
+- Order:
+- Blocks:
+- Unlocks:
+- Parallel work:
+- External dependencies:
+
+## 阻塞关系
+
+ID | Blocked item | Blocked by | Reason | Unlock condition
+---|--------------|------------|--------|-----------------
+
+## 可并行任务
+
+- 

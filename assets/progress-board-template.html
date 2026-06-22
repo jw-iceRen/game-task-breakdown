@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>游戏功能需求树进度看板</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #657080;
+      --line: #d9dee7;
+      --soft: #eef1f5;
+      --active: #1b5cff;
+      --todo: #8b95a5;
+      --doing: #246bfe;
+      --blocked: #d64545;
+      --review: #a55b00;
+      --done: #14804a;
+      --needs: #7b1fa2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      padding: 22px 24px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar {
+      display: flex;
+      gap: 12px;
+      align-items: start;
+      justify-content: space-between;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      margin: 0;
+      max-width: 1080px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .lang {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fafbfc;
+      flex: 0 0 auto;
+    }
+    button {
+      min-height: 30px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+    }
+    button:hover { border-color: var(--active); }
+    button.active {
+      background: var(--active);
+      border-color: var(--active);
+      color: #fff;
+    }
+    .progress {
+      height: 10px;
+      overflow: hidden;
+      margin-top: 18px;
+      background: #e8ebf0;
+      border-radius: 999px;
+    }
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--done);
+      transition: width 180ms ease;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .metric {
+      padding: 14px;
+      background: #f9fafc;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .metric strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 24px;
+    }
+    main { padding: 18px 24px 32px; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    select, input, textarea {
+      min-height: 36px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+      font: inherit;
+    }
+    input { min-width: min(420px, 100%); flex: 1; }
+    textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.75fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .panel h2 {
+      margin: 0;
+      padding: 12px 14px;
+      font-size: 15px;
+      border-bottom: 1px solid var(--line);
+      background: #fafbfc;
+    }
+    .panel-body { padding: 12px; }
+    .tree {
+      padding: 10px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    .tree ul {
+      margin: 0;
+      padding-left: 24px;
+      list-style: none;
+      border-left: 1px solid var(--line);
+    }
+    .tree > ul {
+      padding-left: 0;
+      border-left: 0;
+    }
+    .tree li { margin: 8px 0; }
+    .node-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 8px;
+      align-items: start;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-left: 5px solid var(--todo);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+    .node-row:hover {
+      border-color: #b8c3d4;
+      box-shadow: 0 4px 14px rgba(23, 32, 42, 0.08);
+      transform: translateY(-1px);
+    }
+    .node-row.selected {
+      border-color: var(--active);
+      box-shadow: 0 0 0 3px rgba(27, 92, 255, 0.15);
+    }
+    .node-toggle {
+      min-width: 28px;
+      width: 28px;
+      min-height: 28px;
+      padding: 0;
+      line-height: 1;
+    }
+    .node-title {
+      margin: 0 0 6px;
+      font-weight: 700;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+    .meta, .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .tag {
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .tag.blocked { background: #fdecec; color: var(--blocked); }
+    .tag.ready { background: #e7f5ed; color: var(--done); }
+    .tag.needs { background: #f2eafa; color: var(--needs); }
+    .actions button {
+      min-height: 28px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .detail h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+    .detail p {
+      margin: 6px 0;
+      color: var(--muted);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .question {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      margin-bottom: 10px;
+    }
+    .question h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+    .question textarea { margin: 8px 0; }
+    .sync-box {
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px dashed #aeb8c8;
+      border-radius: 8px;
+      background: #fbfcff;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .empty {
+      padding: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    [data-status="doing"] { border-left-color: var(--doing); }
+    [data-status="blocked"] { border-left-color: var(--blocked); }
+    [data-status="review"] { border-left-color: var(--review); }
+    [data-status="done"] { border-left-color: var(--done); }
+    [data-status="needs-review"] { border-left-color: var(--needs); }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      header, main { padding-left: 14px; padding-right: 14px; }
+      .topbar { display: block; }
+      .lang { margin-top: 12px; }
+      .node-row { grid-template-columns: auto 1fr; }
+      .node-row .actions { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div>
+        <h1 id="featureTitle"></h1>
+        <p class="subtitle" id="subtitle"></p>
+      </div>
+      <div class="lang" aria-label="language">
+        <button id="zhBtn" class="active" type="button">中文</button>
+        <button id="enBtn" type="button">EN</button>
+      </div>
+    </div>
+    <div class="progress"><span id="progressBar"></span></div>
+    <div class="summary" id="summary"></div>
+  </header>
+  <main>
+    <div class="toolbar">
+      <select id="statusFilter" aria-label="Status filter"></select>
+      <select id="typeFilter" aria-label="Type filter"></select>
+      <input id="search" />
+    </div>
+    <div class="layout">
+      <section class="tree" id="tree"></section>
+      <aside>
+        <section class="panel detail">
+          <h2 id="detailTitle"></h2>
+          <div class="panel-body" id="detail"></div>
+        </section>
+        <section class="panel">
+          <h2 id="impactTitle"></h2>
+          <div class="panel-body" id="impact"></div>
+        </section>
+        <section class="panel">
+          <h2 id="questionTitle"></h2>
+          <div class="panel-body" id="questions"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const FEATURE_TITLE = "游戏功能需求树进度看板";
+    const FEATURE_TITLE_EN = "Game Feature Requirement Tree";
+    const FEATURE_SUBTITLE = "以树状方式展示功能需求、模块任务和原子子任务。父节点变更后，所有子节点都需要重新评估范围、依赖、完成标准和验收影响。";
+    const FEATURE_SUBTITLE_EN = "Shows feature requirements, module tasks, and atomic subtasks as a tree. When a parent changes, all descendants must be re-evaluated for scope, dependencies, done checks, and acceptance impact.";
+    const DEFAULT_LANGUAGE = "zh";
+    const NODES = [
+      {
+        "id": "REQ-001",
+        "parentId": null,
+        "type": "feature",
+        "track": "FEATURE",
+        "title": "奖励领取功能",
+        "titleEn": "Reward claim feature",
+        "status": "todo",
+        "owner": "Design",
+        "dependsOn": [],
+        "blockedByQuestions": [],
+        "done": "入口、规则、状态、奖励结果和异常反馈均已确认。",
+        "doneEn": "Entry, rules, states, reward result, and failure feedback are confirmed.",
+        "evidence": "",
+        "impact": "父需求调整会影响配置、服务端协议、客户端点击链路和验收用例。"
+      },
+      {
+        "id": "MOD-001",
+        "parentId": "REQ-001",
+        "type": "module",
+        "track": "CONFIG",
+        "title": "配置与奖励规则",
+        "titleEn": "Config and reward rules",
+        "status": "done",
+        "owner": "Design",
+        "dependsOn": [],
+        "blockedByQuestions": [],
+        "done": "奖励字段、开关、默认值和本地化 key 已确认。",
+        "doneEn": "Reward fields, flags, defaults, and localization keys are confirmed.",
+        "evidence": "TASK_PROGRESS.md",
+        "impact": ""
+      },
+      {
+        "id": "CFG-001",
+        "parentId": "MOD-001",
+        "type": "atomic",
+        "track": "CONFIG",
+        "title": "定义奖励领取配置字段",
+        "titleEn": "Define reward claim config fields",
+        "status": "done",
+        "owner": "Design",
+        "dependsOn": [],
+        "blockedByQuestions": [],
+        "done": "字段、默认值、奖励 ID 和开关规则写入配置说明。",
+        "doneEn": "Fields, defaults, reward ID, and flag rules are documented.",
+        "evidence": "TASK_PROGRESS.md",
+        "impact": ""
+      },
+      {
+        "id": "MOD-002",
+        "parentId": "REQ-001",
+        "type": "module",
+        "track": "SERVER",
+        "title": "服务端领取判定",
+        "titleEn": "Server claim authority",
+        "status": "blocked",
+        "owner": "Server",
+        "dependsOn": ["CFG-001"],
+        "blockedByQuestions": ["Q-001"],
+        "done": "协议、校验、幂等、持久化和日志规则已完成。",
+        "doneEn": "Protocol, validation, idempotency, persistence, and logs are complete.",
+        "evidence": "",
+        "impact": ""
+      },
+      {
+        "id": "SRV-001",
+        "parentId": "MOD-002",
+        "type": "atomic",
+        "track": "SERVER",
+        "title": "设计奖励领取协议",
+        "titleEn": "Design reward claim protocol",
+        "status": "blocked",
+        "owner": "Server",
+        "dependsOn": ["CFG-001"],
+        "blockedByQuestions": ["Q-001"],
+        "done": "请求、响应、错误码、幂等规则和日志字段已定义。",
+        "doneEn": "Request, response, error codes, idempotency, and log fields are defined.",
+        "evidence": "",
+        "impact": ""
+      },
+      {
+        "id": "MOD-003",
+        "parentId": "REQ-001",
+        "type": "module",
+        "track": "CLIENT",
+        "title": "客户端点击链路",
+        "titleEn": "Client click chain",
+        "status": "todo",
+        "owner": "Client",
+        "dependsOn": ["SRV-001"],
+        "blockedByQuestions": [],
+        "done": "按钮点击、音效、pending、协议请求、成功失败反馈和防重复点击均接入。",
+        "doneEn": "Click, SFX, pending state, request, success/failure feedback, and duplicate guard are wired.",
+        "evidence": "",
+        "impact": ""
+      },
+      {
+        "id": "CLI-001",
+        "parentId": "MOD-003",
+        "type": "atomic",
+        "track": "CLIENT",
+        "title": "接入领取按钮点击链路",
+        "titleEn": "Wire claim button click chain",
+        "status": "todo",
+        "owner": "Client",
+        "dependsOn": ["SRV-001"],
+        "blockedByQuestions": [],
+        "done": "按钮点击后播放音效、进入 pending、发起协议、处理成功/失败并防重复点击。",
+        "doneEn": "Button click plays SFX, enters pending, sends request, handles success/failure, and prevents duplicate clicks.",
+        "evidence": "",
+        "impact": ""
+      }
+    ];
+    const QUESTIONS = [
+      {
+        "id": "Q-001",
+        "question": "奖励领取是否必须完全由服务器判定，客户端是否允许乐观表现？",
+        "questionEn": "Must reward claim be fully server-authoritative, or may the client show optimistic feedback?",
+        "answer": "",
+        "status": "open",
+        "blocks": ["MOD-002", "SRV-001"]
+      }
+    ];
+
+    const text = {
+      zh: {
+        allStatuses: "全部状态",
+        allTypes: "全部节点",
+        search: "搜索需求、任务、依赖、疑问、完成条件...",
+        visible: "可见",
+        total: "总数",
+        complete: "完成",
+        ready: "可开始",
+        blockedMetric: "阻塞",
+        needsReview: "需复查",
+        openQuestions: "未回答疑问",
+        owner: "负责人",
+        depends: "依赖",
+        questions: "疑问",
+        doneCheck: "完成标准",
+        evidence: "证据",
+        impact: "影响",
+        children: "子节点",
+        noNodes: "没有节点",
+        detailTitle: "节点详情",
+        impactTitle: "变更影响",
+        questionTitle: "疑问与回答",
+        answerPlaceholder: "在这里输入回答或决策...",
+        saveAnswer: "记录回答",
+        markDescendants: "标记子树需复查",
+        localSync: "本页已更新。持久化时请让 AI 把这些状态/回答同步回 Markdown 和 HTML 数据。",
+        type: {
+          feature: "功能需求",
+          module: "模块",
+          task: "任务",
+          atomic: "原子任务",
+          question: "疑问"
+        },
+        status: {
+          todo: "待办",
+          doing: "进行中",
+          blocked: "阻塞",
+          review: "待验收",
+          done: "完成",
+          "needs-review": "需复查"
+        }
+      },
+      en: {
+        allStatuses: "All statuses",
+        allTypes: "All nodes",
+        search: "Search requirement, task, dependency, question, done check...",
+        visible: "Visible",
+        total: "Total",
+        complete: "Complete",
+        ready: "Ready",
+        blockedMetric: "Blocked",
+        needsReview: "Needs review",
+        openQuestions: "Open questions",
+        owner: "Owner",
+        depends: "Depends",
+        questions: "Questions",
+        doneCheck: "Done check",
+        evidence: "Evidence",
+        impact: "Impact",
+        children: "Children",
+        noNodes: "No nodes",
+        detailTitle: "Node Detail",
+        impactTitle: "Change Impact",
+        questionTitle: "Questions and Answers",
+        answerPlaceholder: "Type an answer or decision here...",
+        saveAnswer: "Save answer",
+        markDescendants: "Mark subtree needs review",
+        localSync: "Page updated. Ask AI to persist these status/answers back to Markdown and HTML data.",
+        type: {
+          feature: "Feature",
+          module: "Module",
+          task: "Task",
+          atomic: "Atomic"
+        },
+        status: {
+          todo: "Todo",
+          doing: "Doing",
+          blocked: "Blocked",
+          review: "Review",
+          done: "Done",
+          "needs-review": "Needs review"
+        }
+      }
+    };
+
+    let lang = DEFAULT_LANGUAGE;
+    let selectedId = NODES[0] ? NODES[0].id : "";
+    let syncMessage = "";
+    const expanded = new Set(NODES.filter(node => node.parentId === null || node.type === "module").map(node => node.id));
+
+    const tree = document.getElementById("tree");
+    const summary = document.getElementById("summary");
+    const typeFilter = document.getElementById("typeFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const search = document.getElementById("search");
+    const detail = document.getElementById("detail");
+    const questions = document.getElementById("questions");
+    const impact = document.getElementById("impact");
+    const zhBtn = document.getElementById("zhBtn");
+    const enBtn = document.getElementById("enBtn");
+
+    function unique(values) {
+      return [...new Set(values.filter(Boolean))].sort();
+    }
+
+    function getNode(id) {
+      return NODES.find(node => node.id === id);
+    }
+
+    function getQuestion(id) {
+      return QUESTIONS.find(question => question.id === id);
+    }
+
+    function nodeTitle(node) {
+      return lang === "en" && node.titleEn ? node.titleEn : node.title;
+    }
+
+    function nodeDone(node) {
+      return lang === "en" && node.doneEn ? node.doneEn : node.done;
+    }
+
+    function questionText(question) {
+      return lang === "en" && question.questionEn ? question.questionEn : question.question;
+    }
+
+    function childrenOf(id) {
+      return NODES.filter(node => node.parentId === id);
+    }
+
+    function descendantsOf(id) {
+      const result = [];
+      const visit = nodeId => {
+        childrenOf(nodeId).forEach(child => {
+          result.push(child);
+          visit(child.id);
+        });
+      };
+      visit(id);
+      return result;
+    }
+
+    function nodeBlockers(node) {
+      const taskBlocks = (node.dependsOn || []).filter(id => {
+        const dep = getNode(id);
+        return id.startsWith("external:") || !dep || dep.status !== "done";
+      });
+      const questionBlocks = (node.blockedByQuestions || []).filter(id => {
+        const q = getQuestion(id);
+        return !q || q.status !== "answered" || !q.answer.trim();
+      });
+      return { taskBlocks, questionBlocks };
+    }
+
+    function isReady(node) {
+      const blockers = nodeBlockers(node);
+      return blockers.taskBlocks.length === 0 && blockers.questionBlocks.length === 0 && node.status !== "done";
+    }
+
+    function setLanguage(nextLang) {
+      lang = nextLang;
+      document.documentElement.lang = nextLang === "zh" ? "zh-CN" : "en";
+      zhBtn.classList.toggle("active", lang === "zh");
+      enBtn.classList.toggle("active", lang === "en");
+      render();
+    }
+
+    function setupFilters() {
+      const previousStatus = statusFilter.value;
+      const previousType = typeFilter.value;
+      statusFilter.innerHTML = "";
+      typeFilter.innerHTML = "";
+      statusFilter.append(new Option(text[lang].allStatuses, ""));
+      typeFilter.append(new Option(text[lang].allTypes, ""));
+      ["todo", "doing", "blocked", "review", "done", "needs-review"].forEach(status => {
+        statusFilter.append(new Option(text[lang].status[status], status));
+      });
+      unique(NODES.map(node => node.type)).forEach(type => {
+        typeFilter.append(new Option(text[lang].type[type] || type, type));
+      });
+      statusFilter.value = previousStatus;
+      typeFilter.value = previousType;
+      search.placeholder = text[lang].search;
+    }
+
+    function matchesFilters(node) {
+      const q = search.value.trim().toLowerCase();
+      const matchesStatus = !statusFilter.value || node.status === statusFilter.value;
+      const matchesType = !typeFilter.value || node.type === typeFilter.value;
+      const questionBlob = (node.blockedByQuestions || []).map(id => questionText(getQuestion(id) || { question: id })).join(" ");
+      const blob = `${node.id} ${node.type} ${node.track} ${node.title} ${node.titleEn || ""} ${node.owner} ${(node.dependsOn || []).join(" ")} ${questionBlob} ${node.done} ${node.doneEn || ""}`.toLowerCase();
+      return matchesStatus && matchesType && (!q || blob.includes(q));
+    }
+
+    function renderSummary() {
+      const visible = NODES.filter(matchesFilters).length;
+      const total = NODES.length;
+      const done = NODES.filter(node => node.status === "done").length;
+      const ready = NODES.filter(isReady).length;
+      const blocked = NODES.filter(node => nodeBlockers(node).taskBlocks.length || nodeBlockers(node).questionBlocks.length || node.status === "blocked").length;
+      const needs = NODES.filter(node => node.status === "needs-review").length;
+      const openQuestions = QUESTIONS.filter(question => question.status !== "answered").length;
+      const percent = total ? Math.round(done / total * 100) : 0;
+      document.getElementById("progressBar").style.width = `${percent}%`;
+      summary.innerHTML = `
+        <div class="metric"><strong>${percent}%</strong>${text[lang].complete}</div>
+        <div class="metric"><strong>${visible}</strong>${text[lang].visible}</div>
+        <div class="metric"><strong>${total}</strong>${text[lang].total}</div>
+        <div class="metric"><strong>${ready}</strong>${text[lang].ready}</div>
+        <div class="metric"><strong>${blocked}</strong>${text[lang].blockedMetric}</div>
+        <div class="metric"><strong>${needs}</strong>${text[lang].needsReview}</div>
+        <div class="metric"><strong>${openQuestions}</strong>${text[lang].openQuestions}</div>
+      `;
+    }
+
+    function setNodeStatus(nodeId, status) {
+      const node = getNode(nodeId);
+      if (!node) return;
+      node.status = status;
+      selectedId = nodeId;
+      syncMessage = `${node.id}: status -> ${status}`;
+      render();
+    }
+
+    function markDescendantsNeedReview(nodeId) {
+      const descendants = descendantsOf(nodeId);
+      descendants.forEach(node => {
+        if (node.status !== "done") node.status = "needs-review";
+      });
+      selectedId = nodeId;
+      syncMessage = `${nodeId}: ${descendants.length} descendants -> needs-review`;
+      render();
+    }
+
+    function saveAnswer(questionId, value) {
+      const question = getQuestion(questionId);
+      if (!question) return;
+      question.answer = value.trim();
+      question.status = question.answer ? "answered" : "open";
+      syncMessage = `${question.id}: ${question.status}`;
+      NODES.forEach(node => {
+        if (node.status === "blocked" && isReady(node)) node.status = "todo";
+      });
+      render();
+    }
+
+    function renderNodeRow(node) {
+      const childCount = childrenOf(node.id).length;
+      const blockers = nodeBlockers(node);
+      const ready = isReady(node);
+      const row = document.createElement("div");
+      row.className = `node-row${node.id === selectedId ? " selected" : ""}`;
+      row.dataset.status = blockers.taskBlocks.length || blockers.questionBlocks.length ? "blocked" : node.status;
+      row.innerHTML = `
+        <button class="node-toggle" type="button">${childCount ? (expanded.has(node.id) ? "-" : "+") : ""}</button>
+        <div>
+          <p class="node-title">${node.id} · ${nodeTitle(node)}</p>
+          <div class="meta">
+            <span class="tag">${text[lang].type[node.type] || node.type}</span>
+            <span class="tag">${node.track}</span>
+            <span class="tag">${text[lang].owner}: ${node.owner || "-"}</span>
+            ${ready ? `<span class="tag ready">${text[lang].ready}</span>` : ""}
+            ${node.status === "needs-review" ? `<span class="tag needs">${text[lang].needsReview}</span>` : ""}
+            ${blockers.taskBlocks.length ? `<span class="tag blocked">${text[lang].depends}: ${blockers.taskBlocks.join(", ")}</span>` : ""}
+            ${blockers.questionBlocks.length ? `<span class="tag blocked">${text[lang].questions}: ${blockers.questionBlocks.join(", ")}</span>` : ""}
+          </div>
+        </div>
+        <div class="actions">
+          ${["todo", "doing", "blocked", "review", "done", "needs-review"].map(status => `<button type="button" class="${node.status === status ? "active" : ""}" data-action="${status}">${text[lang].status[status]}</button>`).join("")}
+        </div>
+      `;
+      row.addEventListener("click", () => {
+        selectedId = node.id;
+        render();
+      });
+      row.querySelector(".node-toggle").addEventListener("click", event => {
+        event.stopPropagation();
+        if (!childCount) return;
+        if (expanded.has(node.id)) expanded.delete(node.id); else expanded.add(node.id);
+        render();
+      });
+      row.querySelectorAll("[data-action]").forEach(button => {
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          setNodeStatus(node.id, button.dataset.action);
+        });
+      });
+      return row;
+    }
+
+    function renderTreeLevel(parentId) {
+      const children = NODES.filter(node => node.parentId === parentId);
+      const shown = children.filter(node => matchesFilters(node) || descendantsOf(node.id).some(matchesFilters));
+      const ul = document.createElement("ul");
+      shown.forEach(node => {
+        const li = document.createElement("li");
+        li.appendChild(renderNodeRow(node));
+        if (expanded.has(node.id)) li.appendChild(renderTreeLevel(node.id));
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+
+    function renderTree() {
+      tree.innerHTML = "";
+      const roots = renderTreeLevel(null);
+      if (!roots.children.length) {
+        tree.innerHTML = `<div class="empty">${text[lang].noNodes}</div>`;
+        return;
+      }
+      tree.appendChild(roots);
+    }
+
+    function renderDetail() {
+      document.getElementById("detailTitle").textContent = text[lang].detailTitle;
+      const node = getNode(selectedId);
+      if (!node) {
+        detail.innerHTML = `<div class="empty">${text[lang].noNodes}</div>`;
+        return;
+      }
+      const blockers = nodeBlockers(node);
+      const descendants = descendantsOf(node.id);
+      detail.innerHTML = `
+        <h2>${node.id} · ${nodeTitle(node)}</h2>
+        <p><strong>${text[lang].status[node.status]}</strong> · ${text[lang].type[node.type] || node.type} · ${node.track}</p>
+        <p>${text[lang].owner}: ${node.owner || "-"}</p>
+        ${(node.dependsOn || []).length ? `<p>${text[lang].depends}: ${(node.dependsOn || []).join(", ")}</p>` : ""}
+        ${(node.blockedByQuestions || []).length ? `<p>${text[lang].questions}: ${(node.blockedByQuestions || []).join(", ")}</p>` : ""}
+        ${blockers.taskBlocks.length || blockers.questionBlocks.length ? `<p>${text[lang].blockedMetric}: ${[...blockers.taskBlocks, ...blockers.questionBlocks].join(", ")}</p>` : `<p>${text[lang].ready}</p>`}
+        <p>${text[lang].doneCheck}: ${nodeDone(node) || "-"}</p>
+        <p>${text[lang].evidence}: ${node.evidence || "-"}</p>
+        <p>${text[lang].children}: ${descendants.length}</p>
+        <button type="button" id="markDescendants">${text[lang].markDescendants}</button>
+      `;
+      document.getElementById("markDescendants").addEventListener("click", () => markDescendantsNeedReview(node.id));
+    }
+
+    function renderImpact() {
+      document.getElementById("impactTitle").textContent = text[lang].impactTitle;
+      const node = getNode(selectedId);
+      if (!node) {
+        impact.innerHTML = `<div class="empty">${text[lang].noNodes}</div>`;
+        return;
+      }
+      const descendants = descendantsOf(node.id);
+      const list = descendants.map(child => `<li>${child.id} · ${nodeTitle(child)} · ${text[lang].status[child.status]}</li>`).join("");
+      impact.innerHTML = `
+        <p>${text[lang].impact}: ${node.impact || "-"}</p>
+        <p>${text[lang].children}: ${descendants.length}</p>
+        ${list ? `<ul>${list}</ul>` : ""}
+        ${syncMessage ? `<div class="sync-box">${text[lang].localSync}\n${syncMessage}</div>` : ""}
+      `;
+    }
+
+    function renderQuestions() {
+      document.getElementById("questionTitle").textContent = text[lang].questionTitle;
+      if (!QUESTIONS.length) {
+        questions.innerHTML = `<div class="empty">${text[lang].noNodes}</div>`;
+        return;
+      }
+      questions.innerHTML = "";
+      QUESTIONS.forEach(question => {
+        const node = document.createElement("div");
+        node.className = "question";
+        node.innerHTML = `
+          <h3>${question.id} · ${questionText(question)}</h3>
+          <div class="meta">
+            <span class="tag ${question.status === "answered" ? "ready" : "blocked"}">${question.status}</span>
+            <span class="tag">${text[lang].depends}: ${(question.blocks || []).join(", ") || "-"}</span>
+          </div>
+          <textarea placeholder="${text[lang].answerPlaceholder}">${question.answer || ""}</textarea>
+          <button type="button">${text[lang].saveAnswer}</button>
+        `;
+        const textarea = node.querySelector("textarea");
+        node.querySelector("button").addEventListener("click", () => saveAnswer(question.id, textarea.value));
+        questions.appendChild(node);
+      });
+    }
+
+    function render() {
+      document.title = lang === "zh" ? FEATURE_TITLE : FEATURE_TITLE_EN;
+      document.getElementById("featureTitle").textContent = lang === "zh" ? FEATURE_TITLE : FEATURE_TITLE_EN;
+      document.getElementById("subtitle").textContent = lang === "zh" ? FEATURE_SUBTITLE : FEATURE_SUBTITLE_EN;
+      setupFilters();
+      renderSummary();
+      renderTree();
+      renderDetail();
+      renderImpact();
+      renderQuestions();
+    }
+
+    zhBtn.addEventListener("click", () => setLanguage("zh"));
+    enBtn.addEventListener("click", () => setLanguage("en"));
+    [typeFilter, statusFilter, search].forEach(el => el.addEventListener("input", render));
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Game Task Breakdown"
+  short_description: "Break game feature requirements into tasks, progress boards, and acceptance checks."
+  default_prompt: "Use $game-task-breakdown to break a game feature document into implementation tasks, progress visualization, and acceptance checks."

@@ -1,0 +1,19 @@
+# 决策记录
+
+## 决策列表
+
+ID | Time | Question | Decision | Reason | Impact
+---|------|----------|----------|--------|-------
+
+## 决策详情
+
+### [DEC-ID] [标题]
+
+- Time:
+- Question:
+- Options:
+- Decision:
+- Reason:
+- Impacted requirements:
+- Impacted tasks:
+- Follow-up:

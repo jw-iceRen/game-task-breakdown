@@ -1,0 +1,21 @@
+# 验收清单
+
+## 验收总览
+
+ID | Requirement/Task | Method | Expected | Evidence | Result
+---|------------------|--------|----------|----------|-------
+
+## 逐项验收
+
+### [AC-ID] [验收项]
+
+- Maps to:
+- Prerequisites:
+- Steps:
+- Expected result:
+- Boundary cases:
+- Failure cases:
+- Files/config/UI/server/data to check:
+- Evidence:
+- Pass criteria:
+- Fail criteria:

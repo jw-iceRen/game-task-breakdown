@@ -1,0 +1,17 @@
+# 未决问题
+
+## 问题列表
+
+ID | Question | Status | Blocks | Suggested owner | Recommendation
+---|----------|--------|--------|-----------------|---------------
+
+## 问题详情
+
+### [Q-ID] [问题标题]
+
+- Question:
+- Status: open
+- Blocks:
+- Options:
+- Recommendation:
+- Needed by:
