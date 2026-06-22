@@ -108,23 +108,13 @@ Use $game-task-breakdown to为这些任务生成验收清单，包含边界、�
 
 本仓库只应包含通用技能说明、可复用模板和示例占位数据，不应包含私有项目名称、凭证、客户数据、专有设计文档、生产环境地址或本地机器路径。
 
-发布前建议运行扫描：
+发布前可以在仓库根目录运行下面这个 `ripgrep` 辅助扫描：
 
 ```powershell
 rg -n "(secret|token|password|api[_-]?key|authorization|bearer|confidential|internal|C:\\\\|Users\\\\|F:\\\\)" .
 ```
 
-提交前请人工确认所有命中项。
-
-## 关于 GitHub 语言切换
-
-GitHub 仓库 README 不提供内置的自动语言切换控件。开源项目常用做法是维护多份 README，并在顶部互相链接：
-
-- `README.md`：默认语言，通常使用英文。
-- `README.zh-CN.md`：简体中文说明。
-- 顶部添加 `English | 简体中文` 这样的互链。
-
-如果需要真正的按钮式语言切换，可以使用 GitHub Pages 搭建文档站，例如 `docs/index.html` 或 Docusaurus/VitePress/MkDocs，并在页面里实现语言切换。
+如果本机安装了 `rg`，这条命令可以直接运行。它只是启发式检查，不能替代人工审查；提交前仍需要逐项确认命中内容，并检查最近的 diff。
 
 ## License
 

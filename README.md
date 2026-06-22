@@ -108,23 +108,13 @@ Use $game-task-breakdown to generate an acceptance checklist for these tasks, in
 
 This repository contains only generic skill instructions, reusable templates, and sample placeholder data. It should not contain private project names, credentials, customer data, proprietary design documents, production endpoints, or local machine paths.
 
-Before publishing changes, run a quick scan such as:
+Before publishing changes, you can run this auxiliary `ripgrep` scan from the repository root:
 
 ```powershell
 rg -n "(secret|token|password|api[_-]?key|authorization|bearer|confidential|internal|C:\\\\|Users\\\\|F:\\\\)" .
 ```
 
-Review any matches before committing.
-
-## Language Switching on GitHub
-
-GitHub repository READMEs do not provide a built-in automatic language switcher. The common open-source convention is to maintain separate README files and link them at the top:
-
-- `README.md`: default language, commonly English.
-- `README.zh-CN.md`: Simplified Chinese documentation.
-- A top link such as `English | 简体中文` connects both files.
-
-For a real button-based language switcher, use GitHub Pages or a documentation framework such as Docusaurus, VitePress, or MkDocs.
+The command is directly runnable when `rg` is installed. It is only a heuristic check: review every match manually and also inspect recent diffs before committing.
 
 ## License
 
