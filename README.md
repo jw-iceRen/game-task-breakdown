@@ -1,5 +1,7 @@
 # Game Task Breakdown
 
+English | [简体中文](README.zh-CN.md)
+
 Game Task Breakdown is a Codex skill for turning game feature requirements into a structured, maintainable delivery system. It helps an AI assistant produce requirement documents, atomic task sheets, dependency chains, acceptance checklists, decision records, open-question logs, and a single-file HTML progress board.
 
 The skill is designed for game production work where feature scope, client/server behavior, content pipelines, UI states, art/audio/VFX dependencies, and QA evidence all need to stay connected.
@@ -48,25 +50,25 @@ Use $game-task-breakdown to break this game feature document into requirements, 
 Start with requirements when the feature is not yet stable:
 
 ```text
-Use $game-task-breakdown to整理这个版本的主需求，先不要拆成原子任务。
+Use $game-task-breakdown to organize the main requirements for this version before splitting atomic tasks.
 ```
 
 Generate execution tasks only after near-term scope is clear:
 
 ```text
-Use $game-task-breakdown to拆当前 sprint 的原子任务，并标出依赖和阻塞问题。
+Use $game-task-breakdown to split the current sprint into atomic tasks and mark dependencies and blockers.
 ```
 
 Create a progress board when coordination matters:
 
 ```text
-Use $game-task-breakdown to生成 index.html 看板，展示需求树、依赖链、阻塞项和状态统计。
+Use $game-task-breakdown to generate an index.html board with the requirement tree, dependency chain, blockers, and status summary.
 ```
 
 Write acceptance material when implementation is ready for QA:
 
 ```text
-Use $game-task-breakdown to为这些任务生成验收清单，包含边界、失败场景和证据要求。
+Use $game-task-breakdown to generate an acceptance checklist for these tasks, including boundaries, failure cases, and evidence requirements.
 ```
 
 ## Design Principles
@@ -85,6 +87,7 @@ Use $game-task-breakdown to为这些任务生成验收清单，包含边界、�
 .
   SKILL.md
   README.md
+  README.zh-CN.md
   assets/
     *-template.txt
     progress-board-template.html
@@ -112,6 +115,16 @@ rg -n "(secret|token|password|api[_-]?key|authorization|bearer|confidential|inte
 ```
 
 Review any matches before committing.
+
+## Language Switching on GitHub
+
+GitHub repository READMEs do not provide a built-in automatic language switcher. The common open-source convention is to maintain separate README files and link them at the top:
+
+- `README.md`: default language, commonly English.
+- `README.zh-CN.md`: Simplified Chinese documentation.
+- A top link such as `English | 简体中文` connects both files.
+
+For a real button-based language switcher, use GitHub Pages or a documentation framework such as Docusaurus, VitePress, or MkDocs.
 
 ## License
 
