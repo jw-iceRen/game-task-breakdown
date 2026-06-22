@@ -23,7 +23,7 @@ docs/v3.x/
   server.js
 ```
 
-TXT files are the maintainable source of truth. `index.html` is the main visual entry point. `server.js` is optional and is only needed when the user explicitly wants HTML actions to write back to TXT files.
+TXT files are the maintainable source of truth. `index.html` is the task workbench: source reader, overview dashboard, requirement tree, dependency chain, next-action view, decision panel, acceptance status, consistency checker, export surface, and optional write-back UI. `server.js` is optional and is only needed when the user explicitly wants HTML actions to write back to TXT files.
 
 If the user request is unclear, create or update `requirements.txt` first and optionally generate a high-level `index.html`; do not immediately split every feature into atomic tasks.
 
@@ -77,7 +77,7 @@ If the user request is unclear, create or update `requirements.txt` first and op
    - `atomic-tasks.txt` only for current 1-2 sprints or highest-risk chains; do not overwrite requirements with execution details.
    - `dependency-chains.txt` for prerequisite order, blockers, unlock conditions, and parallelizable work.
    - `open-questions.txt` and `decisions.txt` for unresolved questions and chosen decisions.
-   - `index.html` using `assets/progress-board-template.html` when the user asks for visualization or when a main entry is useful.
+   - `index.html` using `assets/progress-board-template.html` as the task workbench when the user asks for visualization, next steps, status updates, decision handling, source reading, export, or a main entry.
    - `server.js` using `assets/server-template.js` only when the user asks for HTML write-back.
    - `acceptance-checklist.txt` when the user asks to write acceptance documents.
 
@@ -96,7 +96,7 @@ Use these files:
 - `dependency-chains.txt`: task order, blockers, unlock conditions, and parallel work.
 - `open-questions.txt`: unresolved questions and what they block.
 - `decisions.txt`: chosen options, reasons, impact scope, and decision time.
-- `index.html`: main visual entry with requirement tree, dependency chain, progress stats, blockers, acceptance status, and decision input.
+- `index.html`: main task workbench with TXT source reading, overview dashboard, requirement tree, dependency chain, next-action view, progress stats, blockers, acceptance status, decision input, consistency checks, export, and optional save-back.
 - `acceptance-checklist.txt`: QA steps, boundary cases, and evidence.
 - `server.js`: optional local service so `index.html` can write decisions/status back to TXT files.
 
@@ -226,21 +226,28 @@ If a task is blocked by unanswered questions or unfinished prerequisites, also r
 
 If a feature requirement or parent node changes, read `references/requirement-tree-workflow.md` and mark all descendant nodes as `needs-review` or re-evaluate them immediately. Do not silently keep child tasks unchanged after parent scope changes.
 
-## Visual Progress HTML
+## Visual Task Workbench HTML
 
-When creating a visual progress page:
+When creating `index.html`, build a task workbench:
 
 1. Copy `assets/progress-board-template.html` to `index.html`.
 2. Replace the `NODES`, `QUESTIONS`, and title values with generated data.
 3. Keep it single-file HTML unless the user asks for a framework app.
-4. Include filters by track/status, summary counts, dependency notes, progress bars, click feedback, and Chinese/English UI switching.
-5. Support two fixed visual perspectives:
+4. Read and display TXT source files inside the HTML; never rely on opening raw TXT pages as the main UX.
+5. Include an overview home page: version goal, current risks, recommended next work, blockers, and completion.
+6. Include filters by track/status, summary counts, dependency notes, progress bars, click feedback, and Chinese/English UI switching.
+7. Support two fixed visual perspectives:
    - Requirement tree view: see which feature goal each task belongs to.
    - Dependency chain view: see what must happen first, what is blocked, and what is ready.
-6. Use a requirement tree as the primary visualization: feature nodes expand into module/task/atomic child nodes.
-7. Default language must be Chinese.
-8. In static mode, treat `index.html` as a reader/viewer and keep TXT as truth.
-9. In interactive write-back mode, also copy `assets/server-template.js` to `server.js` and use local HTTP endpoints to update TXT files.
+8. Link the two views: clicking a dependency ID in the tree should select/highlight the matching chain node when it exists.
+9. Add a next-step view listing ready tasks, blocked tasks, high-risk tasks, and review tasks.
+10. Require a reason/evidence/blocker/review note when changing status; do not allow silent status changes.
+11. Show open-question impact before answering: which tasks unlock and which TXT files need sync.
+12. Add data consistency checks: TXT-vs-HTML node counts, question counts, missing dependency IDs, missing question IDs, orphan parent IDs, and status totals.
+13. Search across requirements, tasks, questions, decisions, acceptance items, and source file paragraphs.
+14. In static mode, support exporting updated TXT files for manual save.
+15. In interactive write-back mode, also copy `assets/server-template.js` to `server.js` and use local HTTP endpoints to update TXT files.
+16. Default language must be Chinese.
 
 The tree node JSON shape is:
 

@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-Game Task Breakdown 是一个 Codex 技能，用于把游戏功能需求整理成可维护的交付管理体系。它可以帮助 AI 助手生成主需求文档、原子任务清单、依赖链、验收清单、决策记录、未决问题列表，以及单文件 HTML 进度看板。
+Game Task Breakdown 是一个 Codex 技能，用于把游戏功能需求整理成可维护的交付管理体系。它可以帮助 AI 助手生成主需求文档、原子任务清单、依赖链、验收清单、决策记录、未决问题列表，以及单文件 HTML 任务工作台。
 
 这个技能适合游戏研发场景，尤其是需要同时管理功能范围、客户端/服务端行为、内容生产流程、UI 状态、美术/音频/VFX 依赖和 QA 证据的项目。
 
@@ -28,7 +28,7 @@ docs/v3.x/
 - `acceptance-checklist.txt`：可观察的 QA 步骤、边界场景、失败场景和证据要求。
 - `decisions.txt`：已选择方案、原因、时间和影响范围。
 - `open-questions.txt`：未决问题及其阻塞的需求或任务。
-- `index.html`：包含需求树和依赖链视图的可视化进度看板。
+- `index.html`：可视化任务工作台，包含 TXT 源文件阅读、首页概览、需求树、依赖链、下一步视图、决策面板、一致性检查、导出和可选写回能力。
 - `server.js`：可选的本地写回服务，用于交互式看板。
 
 ## 安装
@@ -59,10 +59,10 @@ Use $game-task-breakdown to整理这个版本的主需求，先不要拆成原�
 Use $game-task-breakdown to拆当前 sprint 的原子任务，并标出依赖和阻塞问题。
 ```
 
-需要协作和进度管理时，生成看板：
+需要协作和进度管理时，生成任务工作台：
 
 ```text
-Use $game-task-breakdown to生成 index.html 看板，展示需求树、依赖链、阻塞项和状态统计。
+Use $game-task-breakdown to生成 index.html 工作台，展示源文件、需求树、依赖链、下一步、阻塞项、状态统计和一致性检查。
 ```
 
 实现进入验收阶段时，生成验收材料：

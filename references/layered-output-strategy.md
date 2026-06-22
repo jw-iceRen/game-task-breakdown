@@ -18,7 +18,7 @@ docs/v3.x/
   server.js
 ```
 
-TXT files are the maintainable source. HTML is the main reader and operation entry. `server.js` is optional write-back support.
+TXT files are the maintainable source. HTML is the main task workbench for source reading, progress tracking, dependency navigation, decision handling, consistency checking, export, and optional write-back. `server.js` is optional write-back support.
 
 ## Source Files
 
@@ -86,7 +86,7 @@ Tracks unresolved questions and the requirement/task IDs they block.
 
 ### Static Mode
 
-Use `index.html` as a reader/viewer. It may embed generated data or fetch TXT files, but the TXT source remains the truth. Static HTML should not promise stable local write-back.
+Use `index.html` as a task workbench and reader/viewer. It may embed generated data or fetch TXT files, but the TXT source remains the truth. Static HTML should support exporting updated TXT files for manual save and should not promise stable local write-back.
 
 ### Interactive Write-Back Mode
 

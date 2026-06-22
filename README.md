@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Game Task Breakdown is a Codex skill for turning game feature requirements into a structured, maintainable delivery system. It helps an AI assistant produce requirement documents, atomic task sheets, dependency chains, acceptance checklists, decision records, open-question logs, and a single-file HTML progress board.
+Game Task Breakdown is a Codex skill for turning game feature requirements into a structured, maintainable delivery system. It helps an AI assistant produce requirement documents, atomic task sheets, dependency chains, acceptance checklists, decision records, open-question logs, and a single-file HTML task workbench.
 
 The skill is designed for game production work where feature scope, client/server behavior, content pipelines, UI states, art/audio/VFX dependencies, and QA evidence all need to stay connected.
 
@@ -28,7 +28,7 @@ docs/v3.x/
 - `acceptance-checklist.txt`: observable QA steps, boundary cases, failure cases, and required evidence.
 - `decisions.txt`: selected options, reasons, timestamps, and impact scope.
 - `open-questions.txt`: unresolved questions and the tasks or requirements they block.
-- `index.html`: visual progress board with requirement tree and dependency-chain views.
+- `index.html`: visual task workbench with TXT source reading, overview, requirement tree, dependency-chain view, next-action view, decision panel, consistency checks, export, and optional write-back.
 - `server.js`: optional local write-back service for interactive boards.
 
 ## Installation
@@ -59,10 +59,10 @@ Generate execution tasks only after near-term scope is clear:
 Use $game-task-breakdown to split the current sprint into atomic tasks and mark dependencies and blockers.
 ```
 
-Create a progress board when coordination matters:
+Create a task workbench when coordination matters:
 
 ```text
-Use $game-task-breakdown to generate an index.html board with the requirement tree, dependency chain, blockers, and status summary.
+Use $game-task-breakdown to generate an index.html workbench with source reading, requirement tree, dependency chain, next steps, blockers, status summary, and consistency checks.
 ```
 
 Write acceptance material when implementation is ready for QA:
